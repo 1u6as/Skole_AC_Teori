@@ -330,8 +330,13 @@ function updateLevelChoices(){
  const allowed=new Set(); pool.forEach(f=>{f.known.forEach(k=>allowed.add(k));allowed.add(f.target);});
  const selectedKnown=[...knownEl.querySelectorAll("input:checked")].map(x=>x.value);
  knownEl.innerHTML=allVars.filter(v=>allowed.has(v.value)).map(v=>`<label class="check"><input type="checkbox" value="${v.value}" ${selectedKnown.includes(v.value)?"checked":""}><span>${v.text}</span></label>`).join("");
+ updateTargetChoices();
+}
+function updateTargetChoices(){
+ const allowed=new Set([...knownEl.querySelectorAll("input")].map(x=>x.value));
+ const known=new Set([...knownEl.querySelectorAll("input:checked")].map(x=>x.value));
  const selectedTargets=[...targetsEl.querySelectorAll("input:checked")].map(x=>x.value);
- targetsEl.innerHTML=allVars.filter(v=>allowed.has(v.value)).map(v=>`<label class="check"><input type="checkbox" value="${v.value}" ${selectedTargets.includes(v.value)?"checked":""}><span>${v.text}</span></label>`).join("");
+ targetsEl.innerHTML=allVars.filter(v=>allowed.has(v.value)&&!known.has(v.value)).map(v=>`<label class="check"><input type="checkbox" value="${v.value}" ${selectedTargets.includes(v.value)?"checked":""}><span>${v.text}</span></label>`).join("");
 }
 function refreshFormulaView(){
  const advanced=levelMode()==="all";
@@ -389,7 +394,7 @@ function renderGuide(){
  results.innerHTML=html;
 }
 document.getElementById("findBtn").addEventListener("click",renderGuide);
-knownEl.addEventListener("change",renderGuide);targetsEl.addEventListener("change",renderGuide);document.getElementById("topic").addEventListener("change",renderGuide);
+knownEl.addEventListener("change",()=>{updateTargetChoices();renderGuide();});targetsEl.addEventListener("change",renderGuide);document.getElementById("topic").addEventListener("change",renderGuide);
 function renderLibrary(){const q=document.getElementById("search").value.toLowerCase(),topic=document.getElementById("libTopic").value;const found=activeFormulas().filter(f=>(topic==="all"||f.topic===topic)&&[f.name,f.eq,f.desc,vars[f.target],...f.known.map(k=>vars[k])].join(" ").toLowerCase().includes(q));document.getElementById("libraryResults").innerHTML=found.length?`<p class="small">${found.length} formler i oversigten</p>${found.map(f=>card(f)).join("")}`:`<div class="empty">Ingen formler matcher din søgning.</div>`;}
 document.getElementById("search").addEventListener("input",renderLibrary);document.getElementById("libTopic").addEventListener("change",renderLibrary);
 updateLevelChoices();

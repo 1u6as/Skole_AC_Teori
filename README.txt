@@ -42,3 +42,5 @@ Version 13:
 - Rettet gentagne formler i visningen 'Hvad kan jeg udregne?'.
 - Identiske ligninger med samme mål vises nu kun én gang.
 - Cacheversion opdateret til v13.
+
+Version 14: Kendte værdier skjules i mål-vælgeren og fjernes fra valgte mål.
