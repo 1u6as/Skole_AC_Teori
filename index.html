@@ -96,10 +96,9 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 </main>
 <script>
 const vars = {
- U:"Spænding (U)", I:"Strøm (I)", R:"Ohmsk modstand (R)", RL:"Belastningsmodstand (Rₗ)", Uload:"Spænding over belastningen (Uₗ)", Iload:"Strøm gennem belastningen (Iₗ)", Utotal:"Samlet spænding (Uₜₒₜₐₗ)", Itotal:"Samlet strøm (Iₜₒₜₐₗ)", Ztotal:"Samlet impedans (Zₜₒₜₐₗ)", Z1:"Delimpedans 1 (Z₁)", Z2:"Delimpedans 2 (Z₂)", Zs:"Serieblokkens impedans (Zₛ)", Zp:"Parallelblokkens impedans (Zₚ)", P:"Aktiv effekt (P)", f:"Frekvens (f)",
- w:"Vinkelfrekvens (ω)", T:"Periodetid (T)", L:"Induktans (L)", XL:"Induktiv reaktans (Xₗ)",
- C:"Kapacitans (C i F)", Cuf:"Kapacitans (C i µF)", XC:"Kapacitiv reaktans (X꜀)", Z:"Impedans (Z)",
- X:"Samlet reaktans (X)", Zt:"Samlet impedans (Zₜ)", Rt:"Samlet resistans (Rₜ)",
+ U:"Spænding (U)", I:"Strøm (I)", Z:"Impedans (Z)", f:"Frekvens (f)", L:"Induktans (L)", R:"Ohmsk modstand (R)", RL:"Belastningsmodstand (Rₗ)", Uload:"Spænding over belastningen (Uₗ)", Iload:"Strøm gennem belastningen (Iₗ)", Utotal:"Samlet spænding (Uₜₒₜₐₗ)", Itotal:"Samlet strøm (Iₜₒₜₐₗ)", Ztotal:"Samlet impedans (Zₜₒₜₐₗ)", Z1:"Delimpedans 1 (Z₁)", Z2:"Delimpedans 2 (Z₂)", Zs:"Serieblokkens impedans (Zₛ)", Zp:"Parallelblokkens impedans (Zₚ)", P:"Aktiv effekt (P)",
+ w:"Vinkelfrekvens (ω)", T:"Periodetid (T)", XL:"Induktiv reaktans (Xₗ)",
+ C:"Kapacitans (C i F)", Cuf:"Kapacitans (C i µF)", XC:"Kapacitiv reaktans (X꜀)", X:"Samlet reaktans (X)", Zt:"Samlet impedans (Zₜ)", Rt:"Samlet resistans (Rₜ)",
  G:"Konduktans (G)", B:"Samlet susceptans (B)", BL:"Induktiv susceptans (Bₗ)", BC:"Kapacitiv susceptans (B꜀)", Y:"Admittans (Y)",
  Q:"Reaktiv effekt (Q)", S:"Tilsyneladende effekt (S)", phi:"Fasevinkel (φ)", cos:"Effektfaktor (cos φ)", sin:"sin φ", tan:"tan φ",
  UR:"Spænding over modstand (Uᵣ)", UL:"Spænding over spole (Uₗ)", UC:"Spænding over kondensator (U꜀)",
@@ -113,10 +112,10 @@ const vars = {
 };
 const formulas = [];
 function add(id,topic,name,eq,known,target,desc,unit="",level="basic") { formulas.push({id,topic,name,eq,known,target,desc,unit,level}); }
-// Grundlæggende vekselstrøm og Ohms lov
-add("ohmU","basic","Ohms lov – spænding","U = R · I",["R","I"],"U","Spænding over en ohmsk modstand.","V");
-add("ohmI","basic","Ohms lov – strøm","I = U / R",["U","R"],"I","Strøm gennem en ohmsk modstand.","A");
-add("ohmR","basic","Ohms lov – modstand","R = U / I",["U","I"],"R","Ohmsk modstand.","Ω");
+// Grundlæggende vekselstrøm og Ohms lov (AC)
+add("ohmU","basic","Ohms lov i AC – spænding","U = I · Z",["I","Z"],"U","Sammenhæng mellem effektivspænding, effektivstrøm og impedansens størrelse i et AC-kredsløb.","V");
+add("ohmI","basic","Ohms lov i AC – strøm","I = U / Z",["U","Z"],"I","Strøm ud fra spænding og impedansens størrelse i et AC-kredsløb.","A");
+add("ohmZ","basic","Ohms lov i AC – impedans","Z = U / I",["U","I"],"Z","Impedansens størrelse ud fra effektivspænding og effektivstrøm.","Ω");
 add("omega","basic","Vinkelfrekvens","ω = 2 · π · f",["f"],"w","Sammenhæng mellem frekvens og vinkelfrekvens.","rad/s");
 add("freq","basic","Frekvens","f = ω / (2 · π)",["w"],"f","Frekvens ud fra vinkelfrekvens.","Hz");
 add("period","basic","Periodetid","T = 1 / f",["f"],"T","Tid for én hel periode.","s");
@@ -135,7 +134,7 @@ add("powertriangleQ","basic","Effekttrekant – Q","Q = ±√(S² − P²)",["S"
 add("cosPS","basic","Effektfaktor","cos φ = P / S",["P","S"],"cos","Effektfaktor ud fra aktiv og tilsyneladende effekt.");
 add("sinQS","basic","Sinus til fasevinkel","sin φ = Q / S",["Q","S"],"sin","Sinus til fasevinklen.");
 add("tanQP","basic","Tangens til fasevinkel","tan φ = Q / P",["Q","P"],"tan","Tangens til fasevinklen.");
-add("phi","basic","Fasevinkel","φ = arccos(P / S)",["P","S"],"phi","Fasevinklen ud fra aktiv og tilsyneladende effekt.","°");
+add("phi","basic","Fasevinkel","φ = cos⁻¹(P / S)",["P","S"],"phi","Fasevinklen ud fra aktiv og tilsyneladende effekt.","°");
 // Spole og kondensator
 add("xl","coil","Induktiv reaktans","Xₗ = 2 · π · f · L",["f","L"],"XL","Spolens induktive reaktans.","Ω");
 add("inductance","coil","Induktans","L = Xₗ / (2 · π · f)",["XL","f"],"L","Induktans ud fra reaktans og frekvens.","H");
@@ -161,9 +160,9 @@ add("useries","series","Samlet spænding – serie RL","U = √(Uᵣ² + Uₗ²)
 add("useriesRC","series","Samlet spænding – serie RC","U = √(Uᵣ² + U꜀²)",["UR","UC"],"U","Vektorsum af modstands- og kapacitiv spænding.","V");
 add("useriesRLC","series","Samlet spænding – serie RLC","U = √(Uᵣ² + (Uₗ − U꜀)²)",["UR","UL","UC"],"U","Vektorsum i et RLC-seriekredsløb.","V");
 add("rsum","series","Modstande i serie","Rₜ = R₁ + R₂ + …",["R"],"Rt","Modstande i serie lægges sammen. Bruges på enkeltmodstande.","Ω");
-add("phiRL","series","Fasevinkel – serie RL","φ = arctan(Xₗ / R)",["XL","R"],"phi","Positiv fasevinkel for et induktivt seriekredsløb.","°");
-add("phiRC","series","Fasevinkel – serie RC","φ = −arctan(X꜀ / R)",["XC","R"],"phi","Negativ fasevinkel for et kapacitivt seriekredsløb.","°");
-add("phiRLC","series","Fasevinkel – serie RLC","φ = arctan((Xₗ − X꜀) / R)",["XL","XC","R"],"phi","Fasevinkel for et RLC-seriekredsløb.","°");
+add("phiRL","series","Fasevinkel – serie RL","φ = tan⁻¹(Xₗ / R)",["XL","R"],"phi","Positiv fasevinkel for et induktivt seriekredsløb.","°");
+add("phiRC","series","Fasevinkel – serie RC","φ = −tan⁻¹(X꜀ / R)",["XC","R"],"phi","Negativ fasevinkel for et kapacitivt seriekredsløb.","°");
+add("phiRLC","series","Fasevinkel – serie RLC","φ = tan⁻¹((Xₗ − X꜀) / R)",["XL","XC","R"],"phi","Fasevinkel for et RLC-seriekredsløb.","°");
 // Parallelforbindelser
 add("g","parallel","Konduktans","G = 1 / R",["R"],"G","Konduktans er den reciprokke værdi af resistans.","S");
 add("bl","parallel","Induktiv susceptans","Bₗ = −1 / Xₗ",["XL"],"BL","Induktiv susceptans med negativt fortegn i denne fortegnskonvention.","S");
@@ -239,7 +238,7 @@ add("zLcomplex","complex","Kompleks impedans – spole","Z_L = jωL = jXₗ",["w
 add("zCcomplex","complex","Kompleks impedans – kondensator","Z_C = 1/(jωC) = −jX꜀",["w","C"],"Z","Ideel kondensator i kompleks form.","Ω","advanced");
 add("zrect","complex","Impedans i rektangulær form","Z = R + jX",["R","X"],"Z","Real- og imaginærdel af impedansen.","Ω","advanced");
 add("zmag","complex","Impedansens beløb","|Z| = √(R² + X²)",["R","X"],"Z","Beløbet af kompleks impedans.","Ω","advanced");
-add("zphase","complex","Impedansens fasevinkel","φ = arctan(X/R)",["R","X"],"phi","Fortegn på X afgør induktiv eller kapacitiv karakter.","°","advanced");
+add("zphase","complex","Impedansens fasevinkel","φ = tan⁻¹(X/R)",["R","X"],"phi","Fortegn på X afgør induktiv eller kapacitiv karakter.","°","advanced");
 add("ycomplex","complex","Kompleks admittans","Y = 1/Z = G + jB",["Z"],"Y","Admittans er den reciprokke impedans.","S","advanced");
 add("ohmphasor","complex","Ohms lov med fasorer","U̲ = Z · I̲",["Z","I"],"U","Kompleks Ohms lov i sinusformet stationær tilstand.","V","advanced");
 add("seriesZcomplex","complex","Serieimpedanser i kompleks form","Zₜ = Z₁ + Z₂ + …",["Z"],"Zt","Impedanser i serie lægges sammen som komplekse tal.","Ω","advanced");

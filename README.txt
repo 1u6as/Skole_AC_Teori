@@ -31,3 +31,6 @@ VIGTIGT
 - Transformatorformlerne er idealiserede og ser bort fra tab.
 - Filterformlerne gælder de angivne standardkoblinger.
 - Formeloversigten er omfattende, men kan ikke indeholde enhver specialformel for alle mulige kredsløb og standarder. Kontrollér altid antagelser, enheder og fortegn i opgaven.
+
+
+Version 10: Invers trigonometrisk notation vises som cos⁻¹, sin⁻¹ og tan⁻¹ i stedet for arccos, arcsin og arctan. Version 9: Ohms lov i AC er rettet til U = I · Z, I = U / Z og Z = U / I. De vigtigste størrelser U, I, Z, f og L står først i listen over kendte værdier.
