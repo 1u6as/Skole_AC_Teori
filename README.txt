@@ -1,9 +1,16 @@
-AC THEORY – VERSION 3
+AC THEORY – VERSION 8
 
-Indhold:
+NYT I VERSION 8
+- Tilføjet belastningsmodstand R_L samt formler for spænding og strøm gennem belastningen.
+- Tilføjet samlet spænding U_total og samlet strøm I_total ud fra samlet impedans.
+- Tilføjet emnet Blandede forbindelser med serie- og parallelkobling af delkredsløb.
+- Tilføjet mulighed i Formelhjælperen for at vise eller skjule formler, hvor der mangler værdier. Funktionen er slået til som standard.
+- Opdateret service worker-cache til v8.
+
+APPENS FUNKTIONER
 - Formeloversigt og formelhjælper på dansk.
 - Vælg formelniveau: Kun grundlæggende eller Grundlæggende + avanceret.
-- Avancerede emner omfatter sinus/RMS, komplekse impedanser og fasorer, resonans og Q-faktor, trefaset AC, transformatorer, filtre samt effektkompensering og harmonisk forvrængning.
+- Vælg selv, om trefaset vekselstrøm og avanceret elektroteknik skal medtages.
 - Formelfinderen kan følge flere trin: Når en formel kan finde en ny størrelse, kan den størrelse bruges som kendt i næste trin. Appen beregner ikke talværdier.
 - Søgning og filtrering efter emne.
 - PWA, så appen kan installeres på Android og computer via HTTPS.
@@ -13,10 +20,12 @@ INSTALLATION / OPDATERING PÅ GITHUB PAGES
 2. Upload index.html, manifest.json, sw.js og README.txt til roden af dit repository.
 3. Erstat de gamle filer og commit ændringerne til den branch, GitHub Pages udgiver fra (typisk main / root).
 4. Vent på GitHub Pages-deploy.
-5. Genindlæs siden. Hvis en gammel version stadig vises, luk appen helt og åbn den igen. Service Worker-cache er opdateret til v3.
+5. Genindlæs siden. Hvis en gammel version stadig vises, luk appen helt og åbn den igen. Service Worker-cache er opdateret til v8.
 
 VIGTIGT
 - Appen er et opslagsværktøj og regner ikke automatisk.
+- For blandede AC-kredsløb skal impedanser behandles som komplekse størrelser/fasorer, når fasevinkler har betydning. Formlerne for serie- og parallelblokke gælder for to delimpedanser, der allerede er reduceret til ækvivalente impedanser.
+- Formlerne for belastningsmodstand gælder en ohmsk belastning.
 - Trefaseformlerne forudsætter balanceret belastning, medmindre andet er angivet.
 - RMS/spidsværdi-formlerne gælder sinusformede signaler.
 - Transformatorformlerne er idealiserede og ser bort fra tab.

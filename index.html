@@ -63,11 +63,12 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 <h2>Find en formel ud fra det, du ved</h2>
 <p class="sub">Markér de størrelser, du allerede kender. Appen viser automatisk alle formler, du kan bruge, og hvilke ukendte størrelser du kan finde. Formler til at finde størrelser, du allerede har markeret som kendte, skjules. Du kan også vælge én bestemt størrelse.</p>
 <label for="topic">Område</label>
-<select id="topic"><option value="all">Alle områder</option><option value="basic">Grundlæggende AC</option><option value="coil">Spole</option><option value="cap">Kondensator</option><option value="series">Serieforbindelse</option><option value="parallel">Parallelforbindelse</option><option value="wave">Sinusform og RMS</option><option value="complex">Komplekse tal og fasorer</option><option value="resonance">Resonans og Q-faktor</option><option value="three">Trefaset AC</option><option value="transformer">Transformatorer</option><option value="filters">Filtre</option><option value="powerquality">Effektkvalitet</option></select>
+<select id="topic"><option value="all">Alle områder</option><option value="basic">Grundlæggende AC</option><option value="coil">Spole</option><option value="cap">Kondensator</option><option value="series">Serieforbindelse</option><option value="parallel">Parallelforbindelse</option><option value="mixed">Blandede forbindelser</option><option value="wave">Sinusform og RMS</option><option value="complex">Komplekse tal og fasorer</option><option value="resonance">Resonans og Q-faktor</option><option value="three">Trefaset AC</option><option value="transformer">Transformatorer</option><option value="filters">Filtre</option><option value="powerquality">Effektkvalitet</option></select>
 <label>Hvilke værdier har du?</label>
 <div class="checkgrid" id="known"></div>
 <label for="target">Hvad skal du finde?</label>
 <select id="target"><option value="">Vis alle muligheder</option></select>
+<label class="check" style="margin-top:12px"><input type="checkbox" id="showMissing" checked> Vis også formler, hvor der mangler værdier</label>
 <div style="margin-top:14px"><button class="primary" id="findBtn">Opdatér formler</button></div>
 <div id="guideResults" aria-live="polite" style="margin-top:16px"><div class="empty">Vælg dine kendte værdier og det, du skal finde.</div></div>
 </section>
@@ -77,7 +78,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 <p class="sub">Gennemse formlerne efter emne eller søg efter en størrelse/formel.</p>
 <input type="search" id="search" placeholder="Søg fx Xc, frekvens eller impedans">
 <label for="libTopic">Filtrer efter område</label>
-<select id="libTopic"><option value="all">Alle områder</option><option value="basic">Grundlæggende AC</option><option value="coil">Spole</option><option value="cap">Kondensator</option><option value="series">Serieforbindelse</option><option value="parallel">Parallelforbindelse</option><option value="wave">Sinusform og RMS</option><option value="complex">Komplekse tal og fasorer</option><option value="resonance">Resonans og Q-faktor</option><option value="three">Trefaset AC</option><option value="transformer">Transformatorer</option><option value="filters">Filtre</option><option value="powerquality">Effektkvalitet</option></select>
+<select id="libTopic"><option value="all">Alle områder</option><option value="basic">Grundlæggende AC</option><option value="coil">Spole</option><option value="cap">Kondensator</option><option value="series">Serieforbindelse</option><option value="parallel">Parallelforbindelse</option><option value="mixed">Blandede forbindelser</option><option value="wave">Sinusform og RMS</option><option value="complex">Komplekse tal og fasorer</option><option value="resonance">Resonans og Q-faktor</option><option value="three">Trefaset AC</option><option value="transformer">Transformatorer</option><option value="filters">Filtre</option><option value="powerquality">Effektkvalitet</option></select>
 <div id="libraryResults"></div>
 </section>
 
@@ -95,7 +96,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 </main>
 <script>
 const vars = {
- U:"Spænding (U)", I:"Strøm (I)", R:"Ohmsk modstand (R)", P:"Aktiv effekt (P)", f:"Frekvens (f)",
+ U:"Spænding (U)", I:"Strøm (I)", R:"Ohmsk modstand (R)", RL:"Belastningsmodstand (Rₗ)", Uload:"Spænding over belastningen (Uₗ)", Iload:"Strøm gennem belastningen (Iₗ)", Utotal:"Samlet spænding (Uₜₒₜₐₗ)", Itotal:"Samlet strøm (Iₜₒₜₐₗ)", Ztotal:"Samlet impedans (Zₜₒₜₐₗ)", Z1:"Delimpedans 1 (Z₁)", Z2:"Delimpedans 2 (Z₂)", Zs:"Serieblokkens impedans (Zₛ)", Zp:"Parallelblokkens impedans (Zₚ)", P:"Aktiv effekt (P)", f:"Frekvens (f)",
  w:"Vinkelfrekvens (ω)", T:"Periodetid (T)", L:"Induktans (L)", XL:"Induktiv reaktans (Xₗ)",
  C:"Kapacitans (C i F)", Cuf:"Kapacitans (C i µF)", XC:"Kapacitiv reaktans (X꜀)", Z:"Impedans (Z)",
  X:"Samlet reaktans (X)", Zt:"Samlet impedans (Zₜ)", Rt:"Samlet resistans (Rₜ)",
@@ -204,6 +205,16 @@ add("sfrompcos","basic","Tilsyneladende effekt ud fra P og cos φ","S = P / cos 
 add("cosfromrz","series","cos φ ud fra R og Z","cos φ = R / Z",["R","Z"],"cos","Effektfaktor fra modstandstrekanten.");
 add("sinfromxz","series","sin φ ud fra X og Z","sin φ = X / Z",["X","Z"],"sin","Sinus fra modstandstrekanten.");
 add("tanfromxr","series","tan φ ud fra X og R","tan φ = X / R",["X","R"],"tan","Tangens fra modstandstrekanten.");
+// Blandede serie-/parallelforbindelser og belastning
+add("rlLoad","mixed","Belastningsmodstand (Rₗ)","Rₗ = U_load / I_load",["Uload","Iload"],"RL","Belastningens ohmske modstand ud fra spænding og strøm over belastningen.","Ω");
+add("ulLoad","mixed","Spænding over belastningen","U_load = Rₗ · I_load",["RL","Iload"],"Uload","Spændingsfald over en ohmsk belastning.","V");
+add("ilLoad","mixed","Strøm gennem belastningen","I_load = U_load / Rₗ",["Uload","RL"],"Iload","Strøm gennem en ohmsk belastning.","A");
+add("utotalZi","mixed","Samlet spænding i blandet kredsløb","Uₜₒₜₐₗ = Zₜₒₜₐₗ · Iₜₒₜₐₗ",["Ztotal","Itotal"],"Utotal","Brug den samlede impedans for hele kredsløbet og RMS-værdier. Ved AC bruges impedansens størrelse eller kompleks fasorform.","V");
+add("itotalUz","mixed","Samlet strøm i blandet kredsløb","Iₜₒₜₐₗ = Uₜₒₜₐₗ / Zₜₒₜₐₗ",["Utotal","Ztotal"],"Itotal","Samlet RMS-strøm fra forsyningsspænding og samlet impedans.","A");
+add("ztotalSeriesBlocks","mixed","Samlet impedans – serieforbundne delkredsløb","Zₜₒₜₐₗ = Zₛ + Zₚ",["Zs","Zp"],"Ztotal","To allerede beregnede delkredsløb koblet i serie. Brug komplekse impedanser ved AC.","Ω");
+add("ztotalParallelBlocks","mixed","Samlet impedans – parallelforbundne delkredsløb","Zₜₒₜₐₗ = (Zₛ · Zₚ) / (Zₛ + Zₚ)",["Zs","Zp"],"Ztotal","To allerede beregnede delkredsløb koblet parallelt. Brug komplekse impedanser ved AC.","Ω");
+add("zseriesBlocks","mixed","Impedans af serieblok","Zₛ = Z₁ + Z₂",["Z1","Z2"],"Zs","To delimpedanser i serie lægges sammen som komplekse tal.","Ω");
+add("zparallelBlocks","mixed","Impedans af parallelblok","Zₚ = (Z₁ · Z₂) / (Z₁ + Z₂)",["Z1","Z2"],"Zp","To delimpedanser i parallel kombineres med produkt over sum.","Ω");
 // Fælles effekt- og faseformler for serie/parallel
 add("pseriesR","series","Aktiv effekt – serie/modstand","P = I² · R",["I","R"],"P","Aktiv effekt i den ohmske del.","W");
 add("qcoil","coil","Reaktiv effekt – spole","Q = I² · Xₗ",["I","XL"],"Q","Positiv reaktiv effekt for en ideel spole.","VAr");
@@ -273,7 +284,7 @@ add("qccomp","powerquality","Kondensator til effektkompensering","Q_C = P · (ta
 add("ccomp","powerquality","Kapacitans til parallelkompensering","C = |Q_C|/(2πfU²)",["QC","f","U"],"Ccomp","Enfaset kondensator parallelt med belastningen.","F","advanced");
 add("thd","powerquality","Total harmonisk forvrængning – spænding (for 2. og 3. harmoniske)","THD = √(U₂²+U₃²)/U₁",["U1","U2","U3"],"THD","Forenklet eksempel med 2. og 3. harmoniske; i praksis medtages alle relevante harmoniske komponenter.","%","advanced");
 
-const topicNames={basic:"Grundlæggende AC",coil:"Spole",cap:"Kondensator",series:"Serieforbindelse",parallel:"Parallelforbindelse",wave:"Sinusform og RMS",complex:"Komplekse tal og fasorer",resonance:"Resonans og Q-faktor",three:"Trefaset AC",transformer:"Transformatorer",filters:"Filtre",powerquality:"Effektkvalitet"};
+const topicNames={basic:"Grundlæggende AC",coil:"Spole",cap:"Kondensator",series:"Serieforbindelse",parallel:"Parallelforbindelse",mixed:"Blandede forbindelser",wave:"Sinusform og RMS",complex:"Komplekse tal og fasorer",resonance:"Resonans og Q-faktor",three:"Trefaset AC",transformer:"Transformatorer",filters:"Filtre",powerquality:"Effektkvalitet"};
 const knownEl=document.getElementById("known"), targetEl=document.getElementById("target");
 Object.entries(vars).forEach(([k,v])=>{knownEl.insertAdjacentHTML("beforeend",`<label class="check"><input type="checkbox" value="${k}"><span>${v}</span></label>`);targetEl.insertAdjacentHTML("beforeend",`<option value="${k}">${v}</option>`)});
 function levelMode(){return document.querySelector('input[name="level"]:checked')?.value||"basic";}
@@ -331,11 +342,11 @@ function renderGuide(){
  if(!selected.length){results.innerHTML='<div class="empty">Markér først de værdier, du allerede kender. Så finder appen de formler, du kan bruge, og viser nedenunder, hvad der mangler til de øvrige formler.</div>';return;}
  let html='';
  if(possible.length){html+=`<h3>Kan bruges nu (${possible.length})</h3><p class="small">Disse formler kan anvendes med dine kendte værdier eller værdier, der kan findes undervejs.</p>${possible.map(f=>card(f,Array.from(reachable))).join("")}`;}
- if(missing.length){html+=`<h3 style="margin-top:24px">Mangler værdier (${missing.length})</h3><p class="small">Disse formler kan først bruges, når du har fundet eller tilføjet de manglende størrelser.</p>${missing.map(f=>card(f,Array.from(reachable))).join("")}`;}
+ if(missing.length&&document.getElementById("showMissing").checked){html+=`<h3 style="margin-top:24px">Mangler værdier (${missing.length})</h3><p class="small">Disse formler kan først bruges, når du har fundet eller tilføjet de manglende størrelser.</p>${missing.map(f=>card(f,Array.from(reachable))).join("")}`;}
  if(!html){html='<div class="empty">Ingen formler matcher dine valg. Prøv at vælge flere kendte værdier eller et andet område.</div>';}
  results.innerHTML=html;
 }
-document.getElementById("findBtn").addEventListener("click",renderGuide);
+document.getElementById("findBtn").addEventListener("click",renderGuide);document.getElementById("showMissing").addEventListener("change",renderGuide);
 knownEl.addEventListener("change",renderGuide);targetEl.addEventListener("change",renderGuide);document.getElementById("topic").addEventListener("change",renderGuide);
 function renderLibrary(){const q=document.getElementById("search").value.toLowerCase(),topic=document.getElementById("libTopic").value;const found=activeFormulas().filter(f=>(topic==="all"||f.topic===topic)&&[f.name,f.eq,f.desc,vars[f.target],...f.known.map(k=>vars[k])].join(" ").toLowerCase().includes(q));document.getElementById("libraryResults").innerHTML=found.length?`<p class="small">${found.length} formler i oversigten</p>${found.map(f=>card(f)).join("")}`:`<div class="empty">Ingen formler matcher din søgning.</div>`;}
 document.getElementById("search").addEventListener("input",renderLibrary);document.getElementById("libTopic").addEventListener("change",renderLibrary);
