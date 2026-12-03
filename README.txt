@@ -44,3 +44,5 @@ Version 13:
 - Cacheversion opdateret til v13.
 
 Version 14: Kendte værdier skjules i mål-vælgeren og fjernes fra valgte mål.
+
+Version 15: Combined guide, collapsible targets, direct formulas first.
