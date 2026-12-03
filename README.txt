@@ -37,3 +37,8 @@ Version 10: Invers trigonometrisk notation vises som cos⁻¹, sin⁻¹ og tan�
 
 Version 11: Added selectable multiple target quantities and a switch between showing what can be calculated and which values are still needed. The previous “show formulas with missing values” checkbox has been removed.
 \nVersion 12: Kendte værdier kan foldes sammen for at spare plads. I visningen “Hvad kan jeg udregne?” skjules mål-vælgeren helt, og alle brugbare formler vises. En enkelt knap skifter mellem visningerne. Mål-vælgeren vises kun i “Hvad mangler jeg for at finde noget?”.\n
+
+Version 13:
+- Rettet gentagne formler i visningen 'Hvad kan jeg udregne?'.
+- Identiske ligninger med samme mål vises nu kun én gang.
+- Cacheversion opdateret til v13.

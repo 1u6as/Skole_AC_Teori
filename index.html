@@ -356,9 +356,11 @@ function renderGuide(){
  const reachable=new Set(selected), possible=[]; let changed=true;
  while(changed){changed=false;for(const f of pool){if(f.known.every(k=>reachable.has(k))&&!possible.includes(f)){possible.push(f);if(!reachable.has(f.target)){reachable.add(f.target);changed=true;}}}}
  if(viewMode()==="can"){
-  const relevant=possible;
+  // Fjern gentagelser: samme ligning med samme mål vises kun én gang.
+  const formulaKey=f=>`${f.target}|${f.eq.toLowerCase().replace(/\s+/g,"").replace(/×|·/g,"*")}`;
+  const relevant=[...new Map(possible.map(f=>[formulaKey(f),f])).values()];
   if(!relevant.length){results.innerHTML='<div class="empty">Der er endnu ingen formler, du kan bruge ud fra de værdier, du har valgt. Markér flere kendte værdier.</div>';return;}
-  results.innerHTML=`<h3>Dette kan du udregne (${relevant.length} formler)</h3><p class="small">Her vises alle formler, du kan bruge ud fra dine kendte værdier.</p>${relevant.map(f=>card(f,Array.from(reachable))).join("")}`;
+  results.innerHTML=`<h3>Dette kan du udregne (${relevant.length} unikke formler)</h3><p class="small">Her vises hver formel kun én gang, selvom den findes flere steder i formeloversigten.</p>${relevant.map(f=>card(f,Array.from(reachable))).join("")}`;
   return;
  }
  // Find den korteste kæde af ukendte grundværdier, der skal til for hvert valgt mål.
