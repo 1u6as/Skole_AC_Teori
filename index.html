@@ -22,6 +22,9 @@ h2{font-size:1.25rem;margin:0 0 8px}h3{font-size:1.05rem;margin:0 0 8px}
 label{display:block;font-weight:600;margin:12px 0 6px}
 select,input[type=search]{width:100%;padding:11px;border:1px solid #bac6d3;border-radius:9px;background:white;font:inherit;color:var(--ink)}
 .checkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+details.selector{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe;margin-top:12px}
+details.selector summary{font-weight:650;cursor:pointer;list-style-position:inside}
+details.selector .checkgrid{margin-top:10px}
 .check{border:1px solid var(--line);padding:9px;border-radius:9px;display:flex;gap:8px;align-items:center;font-weight:500}
 .check input{accent-color:var(--accent);width:17px;height:17px}
 .formula{border-left:4px solid var(--accent);padding:12px 14px;background:#f5f8fc;border-radius:8px;margin-top:10px}
@@ -49,10 +52,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 <label class="check"><input type="radio" name="level" value="all"> Grundlæggende + avanceret</label>
 </div>
 <h3 style="margin:14px 0 8px">Visning i formelhjælperen</h3>
-<div class="checkgrid">
-<label class="check"><input type="radio" name="viewMode" value="can" checked> Hvad kan jeg udregne?</label>
-<label class="check"><input type="radio" name="viewMode" value="need"> Hvad mangler jeg for at udregne?</label>
-</div>
+<button class="primary" id="viewToggle" type="button">Vis: Hvad mangler jeg for at finde noget?</button>
 <p class="small" id="levelInfo">Viser grundlæggende AC-formler.</p>
 <div id="advancedOptions" class="hidden" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
  <h3 style="margin:0 0 8px">Vælg avancerede emner</h3>
@@ -69,10 +69,14 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 <p class="sub">Markér de størrelser, du allerede kender, og vælg én eller flere størrelser, du gerne vil finde. Skift visning øverst mellem det, du kan udregne nu, og det, du mangler for at kunne finde dine valgte størrelser.</p>
 <label for="topic">Område</label>
 <select id="topic"><option value="all">Alle områder</option><option value="basic">Grundlæggende AC</option><option value="coil">Spole</option><option value="cap">Kondensator</option><option value="series">Serieforbindelse</option><option value="parallel">Parallelforbindelse</option><option value="mixed">Blandede forbindelser</option><option value="wave">Sinusform og RMS</option><option value="complex">Komplekse tal og fasorer</option><option value="resonance">Resonans og Q-faktor</option><option value="three">Trefaset AC</option><option value="transformer">Transformatorer</option><option value="filters">Filtre</option><option value="powerquality">Effektkvalitet</option></select>
-<label>Hvilke værdier har du?</label>
+<details class="selector" id="knownDetails">
+<summary id="knownSummary">Hvilke værdier har du? (0 valgt)</summary>
 <div class="checkgrid" id="known"></div>
+</details>
+<div id="targetSection">
 <label>Hvad vil du gerne finde? (du kan vælge flere)</label>
 <div class="checkgrid" id="targets"></div>
+</div>
 <div style="margin-top:14px"><button class="primary" id="findBtn">Opdatér formler</button></div>
 <div id="guideResults" aria-live="polite" style="margin-top:16px"><div class="empty">Vælg dine kendte værdier og det, du skal finde.</div></div>
 </section>
@@ -291,7 +295,13 @@ const topicNames={basic:"Grundlæggende AC",coil:"Spole",cap:"Kondensator",serie
 const knownEl=document.getElementById("known"), targetsEl=document.getElementById("targets");
 Object.entries(vars).forEach(([k,v])=>knownEl.insertAdjacentHTML("beforeend",`<label class="check"><input type="checkbox" value="${k}"><span>${v}</span></label>`));
 function levelMode(){return document.querySelector('input[name="level"]:checked')?.value||"basic";}
-function viewMode(){return document.querySelector('input[name="viewMode"]:checked')?.value||"can";}
+let currentViewMode="can";
+function viewMode(){return currentViewMode;}
+function updateModeUI(){
+ const needMode=viewMode()==="need";
+ document.getElementById("targetSection").classList.toggle("hidden",!needMode);
+ document.getElementById("viewToggle").textContent=needMode?"Vis: Hvad kan jeg udregne?":"Vis: Hvad mangler jeg for at finde noget?";
+}
 const threeTopics=new Set(["three"]);
 const electroTopics=new Set(["complex","resonance","transformer","filters","powerquality"]);
 function activeFormulas(){
@@ -329,27 +339,26 @@ function refreshFormulaView(){
  document.getElementById("levelInfo").textContent=advanced?"Vælg nedenfor, hvilke avancerede emner du vil have med.":"Viser kun grundlæggende AC-formler.";
  updateLevelChoices();renderGuide();renderLibrary();
 }
-document.querySelectorAll('input[name="level"],input[name="viewMode"]').forEach(el=>el.addEventListener('change',()=>{if(el.name==="level")refreshFormulaView();else renderGuide();}));
+document.querySelectorAll('input[name="level"]').forEach(el=>el.addEventListener('change',refreshFormulaView));
+document.getElementById("viewToggle").addEventListener("click",()=>{currentViewMode=currentViewMode==="can"?"need":"can";updateModeUI();renderGuide();});
 document.getElementById("includeThree").addEventListener("change",refreshFormulaView);
 document.getElementById("includeElectro").addEventListener("change",refreshFormulaView);
 function card(f,selected=null){const missing=selected===null?[]:f.known.filter(k=>!selected.includes(k));const unit=f.unit?"<span class=\"tag\">Enhed: "+f.unit+"</span>":"";const status=selected===null?"":(missing.length?"<p class=\"small\"><strong>Mangler:</strong> "+missing.map(k=>vars[k]).join(" · ")+"</p>":"<p class=\"small\" style=\"color:var(--green)\"><strong>Alle nødvendige størrelser er valgt.</strong></p>");return "<article class=\"formula\"><h3>"+f.name+"</h3><div class=\"eq\">"+f.eq+"</div><div>"+f.desc+"</div><div class=\"tags\"><span class=\"tag\">"+topicNames[f.topic]+"</span><span class=\"tag\">Kan finde: "+vars[f.target]+"</span>"+unit+"</div><p class=\"small\"><strong>Kræver:</strong> "+f.known.map(k=>vars[k]).join(" · ")+"</p>"+status+"</article>"}
 function renderGuide(){
  const selected=[...knownEl.querySelectorAll("input:checked")].map(x=>x.value);
  const targets=[...targetsEl.querySelectorAll("input:checked")].map(x=>x.value);
+ document.getElementById("knownSummary").textContent=`Hvilke værdier har du? (${selected.length} valgt)`;
  const topic=document.getElementById("topic").value;
  const pool=activeFormulas().filter(f=>(topic==="all"||f.topic===topic)&&!selected.includes(f.target));
  const results=document.getElementById("guideResults");
  if(!selected.length){results.innerHTML='<div class="empty">Markér først de værdier, du allerede kender. Vælg derefter, hvad du gerne vil finde.</div>';return;}
- if(!targets.length){results.innerHTML='<div class="empty">Vælg mindst én størrelse under “Hvad vil du gerne finde?”.</div>';return;}
+ if(viewMode()==="need"&&!targets.length){results.innerHTML='<div class="empty">Vælg mindst én størrelse under “Hvad vil du gerne finde?”.</div>';return;}
  const reachable=new Set(selected), possible=[]; let changed=true;
  while(changed){changed=false;for(const f of pool){if(f.known.every(k=>reachable.has(k))&&!possible.includes(f)){possible.push(f);if(!reachable.has(f.target)){reachable.add(f.target);changed=true;}}}}
  if(viewMode()==="can"){
-  // Vis kun formler, der bidrager til at finde mindst ét af de valgte mål.
-  const needed=new Set(targets); let grew=true;
-  while(grew){grew=false;for(const f of possible){if(needed.has(f.target)){for(const k of f.known){if(!selected.includes(k)&&!needed.has(k)){needed.add(k);grew=true;}}}}}
-  const relevant=possible.filter(f=>needed.has(f.target));
-  if(!relevant.length){results.innerHTML='<div class="empty">Du kan ikke udregne de valgte størrelser endnu. Skift til “Hvad mangler jeg for at udregne?” for at se, hvilke værdier du mangler.</div>';return;}
-  results.innerHTML=`<h3>Dette kan du udregne (${relevant.length} formler)</h3><p class="small">Her vises formler, der kan hjælpe dig med at finde de valgte størrelser.</p>${relevant.map(f=>card(f,Array.from(reachable))).join("")}`;
+  const relevant=possible;
+  if(!relevant.length){results.innerHTML='<div class="empty">Der er endnu ingen formler, du kan bruge ud fra de værdier, du har valgt. Markér flere kendte værdier.</div>';return;}
+  results.innerHTML=`<h3>Dette kan du udregne (${relevant.length} formler)</h3><p class="small">Her vises alle formler, du kan bruge ud fra dine kendte værdier.</p>${relevant.map(f=>card(f,Array.from(reachable))).join("")}`;
   return;
  }
  // Find den korteste kæde af ukendte grundværdier, der skal til for hvert valgt mål.
@@ -382,6 +391,7 @@ knownEl.addEventListener("change",renderGuide);targetsEl.addEventListener("chang
 function renderLibrary(){const q=document.getElementById("search").value.toLowerCase(),topic=document.getElementById("libTopic").value;const found=activeFormulas().filter(f=>(topic==="all"||f.topic===topic)&&[f.name,f.eq,f.desc,vars[f.target],...f.known.map(k=>vars[k])].join(" ").toLowerCase().includes(q));document.getElementById("libraryResults").innerHTML=found.length?`<p class="small">${found.length} formler i oversigten</p>${found.map(f=>card(f)).join("")}`:`<div class="empty">Ingen formler matcher din søgning.</div>`;}
 document.getElementById("search").addEventListener("input",renderLibrary);document.getElementById("libTopic").addEventListener("change",renderLibrary);
 updateLevelChoices();
+updateModeUI();
 function show(which){const guide=which==="guide";document.getElementById("guide").classList.toggle("hidden",!guide);document.getElementById("library").classList.toggle("hidden",guide);document.getElementById("guideTab").setAttribute("aria-selected",guide);document.getElementById("libraryTab").setAttribute("aria-selected",!guide);}
 document.getElementById("guideTab").addEventListener("click",()=>show("guide"));document.getElementById("libraryTab").addEventListener("click",()=>show("library"));renderLibrary();renderGuide();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});

@@ -36,3 +36,4 @@ VIGTIGT
 Version 10: Invers trigonometrisk notation vises som cos⁻¹, sin⁻¹ og tan⁻¹ i stedet for arccos, arcsin og arctan. Version 9: Ohms lov i AC er rettet til U = I · Z, I = U / Z og Z = U / I. De vigtigste størrelser U, I, Z, f og L står først i listen over kendte værdier.
 
 Version 11: Added selectable multiple target quantities and a switch between showing what can be calculated and which values are still needed. The previous “show formulas with missing values” checkbox has been removed.
+\nVersion 12: Kendte værdier kan foldes sammen for at spare plads. I visningen “Hvad kan jeg udregne?” skjules mål-vælgeren helt, og alle brugbare formler vises. En enkelt knap skifter mellem visningerne. Mål-vælgeren vises kun i “Hvad mangler jeg for at finde noget?”.\n
