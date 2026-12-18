@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#172b43">
 <meta name="description" content="AC Theory – formeloversigt og formelhjælper uden automatiske beregninger.">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>AC Theory</title>
 <style>
 :root{--navy:#172b43;--blue:#29435e;--paper:#f3f6fa;--ink:#182536;--muted:#637184;--line:#dce3eb;--accent:#1769aa;--green:#18794e}
@@ -40,6 +42,13 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:28px}
 <body>
 <header><h1>⚡ AC Theory</h1><p>Formeloversigt og formelhjælper – du regner selv</p></header>
 <main>
+<section class="panel" style="padding:12px 16px" aria-label="Installation og offlinebrug">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+  <div><strong>AC Theory v16</strong><div class="small" id="offlineStatus" role="status">Forbereder offlinebrug …</div></div>
+  <button type="button" class="primary" id="installApp">Installér app</button>
+ </div>
+ <p class="small hidden" id="installHelp">Android (Chrome): Åbn menuen ⋮ og vælg Installér app eller Føj til startskærm. Windows (Edge/Chrome): Brug installationsikonet i adresselinjen eller browserens menu. Hvis installation ikke tilbydes, kan siden stadig bruges offline, når status er klar.</p>
+</section>
 <nav aria-label="Hovedmenu">
 <button class="tab" id="guideTab" aria-selected="true">Formelhjælper</button>
 <button class="tab" id="libraryTab" aria-selected="false">Formeloversigt</button>
@@ -368,6 +377,108 @@ updateLevelChoices();
 
 function show(which){const guide=which==="guide";document.getElementById("guide").classList.toggle("hidden",!guide);document.getElementById("library").classList.toggle("hidden",guide);document.getElementById("guideTab").setAttribute("aria-selected",guide);document.getElementById("libraryTab").setAttribute("aria-selected",!guide);}
 document.getElementById("guideTab").addEventListener("click",()=>show("guide"));document.getElementById("libraryTab").addEventListener("click",()=>show("library"));renderLibrary();renderGuide();
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+// Offline og installation (v16). Formeldata og formelhjælper er uændrede.
+(() => {
+ const VERSION="16", button=document.getElementById("installApp"),
+       status=document.getElementById("offlineStatus"), help=document.getElementById("installHelp");
+ let promptEvent=null, reloading=false, registration=null;
+ const standalone=()=>window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+ function installedUI(){button.classList.add("hidden");help.classList.add("hidden");}
+ function say(message){status.textContent=message;}
+ const key="ac-theory-update-state:"+location.pathname.replace(/index\.html$/,"");
+ function snapshot(){
+  try{
+   sessionStorage.setItem(key,JSON.stringify({
+    level:levelMode(),three:document.getElementById("includeThree").checked,
+    electro:document.getElementById("includeElectro").checked,
+    known:[...knownEl.querySelectorAll("input:checked")].map(x=>x.value),
+    targets:[...targetsEl.querySelectorAll("input:checked")].map(x=>x.value),
+    topic:document.getElementById("topic").value,libTopic:document.getElementById("libTopic").value,
+    search:document.getElementById("search").value,knownOpen:document.getElementById("knownDetails").open,
+    targetOpen:document.getElementById("targetSection").open,library:!document.getElementById("library").classList.contains("hidden")
+   }));
+  }catch{}
+ }
+ try{
+  const raw=sessionStorage.getItem(key);
+  if(raw){
+   sessionStorage.removeItem(key);
+   const state=JSON.parse(raw);
+   document.querySelectorAll('input[name="level"]').forEach(el=>el.checked=el.value===state.level);
+   document.getElementById("includeThree").checked=state.three;
+   document.getElementById("includeElectro").checked=state.electro;
+   refreshFormulaView();
+   knownEl.querySelectorAll("input").forEach(el=>el.checked=state.known.includes(el.value));
+   updateTargetChoices();
+   targetsEl.querySelectorAll("input").forEach(el=>el.checked=state.targets.includes(el.value));
+   for(const id of ["topic","libTopic"]){const el=document.getElementById(id);if([...el.options].some(o=>o.value===state[id]))el.value=state[id];}
+   document.getElementById("search").value=state.search;
+   document.getElementById("knownDetails").open=state.knownOpen;
+   document.getElementById("targetSection").open=state.targetOpen;
+   show(state.library?"library":"guide");renderGuide();renderLibrary();
+  }
+ }catch{}
+ window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();promptEvent=event;
+  if(!standalone())button.classList.remove("hidden");
+ });
+ window.addEventListener("appinstalled",()=>{promptEvent=null;installedUI();});
+ button.addEventListener("click",async()=>{
+  if(standalone()){installedUI();return;}
+  if(promptEvent){
+   const event=promptEvent;promptEvent=null;
+   try{await event.prompt();const choice=await event.userChoice;if(choice.outcome==="accepted"){installedUI();return;}}catch{}
+  }
+  help.classList.toggle("hidden");
+ });
+ if(standalone())installedUI();
+ if(location.protocol==="file:"){
+  button.classList.add("hidden");
+  say("Lokal offlineudgave · alle formler er tilgængelige.");
+  return;
+ }
+ if(!("serviceWorker" in navigator)||!window.isSecureContext){
+  say("Offlineinstallation kræver HTTPS (eller localhost).");
+  return;
+ }
+ let previousController=navigator.serviceWorker.controller;
+ function checkOffline(){
+  const worker=navigator.serviceWorker.controller;
+  if(!worker){say("Forbereder offlinebrug … behold siden åben.");return;}
+  const channel=new MessageChannel();
+  const timeout=setTimeout(()=>{channel.port1.close();say("Offlinecache kontrolleres ved næste opdatering.");},4000);
+  channel.port1.onmessage=event=>{
+   clearTimeout(timeout);channel.port1.close();
+   if(event.data?.complete){
+    say(navigator.onLine?"Klar til offlinebrug":"Offline · klar til brug");
+   }else say("Offlinecache er ikke komplet. Genåbn appen med internet.");
+  };
+  worker.postMessage({type:"OFFLINE_STATUS"},[channel.port2]);
+ }
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  const worker=navigator.serviceWorker.controller;
+  if(previousController && worker && worker!==previousController && !reloading){
+   reloading=true;snapshot();say("Opdaterer appen …");location.reload();return;
+  }
+  previousController=worker;checkOffline();
+ });
+ async function checkUpdate(){
+  if(!registration || !navigator.onLine)return;
+  try{await registration.update();}catch{}
+ }
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
+  registration=reg;
+  checkOffline();
+  reg.addEventListener("updatefound",()=>{
+   if(navigator.serviceWorker.controller)say("Henter opdatering …");
+  });
+  return navigator.serviceWorker.ready;
+ }).then(checkOffline).catch(()=>say("Offlinecache kunne ikke klargøres. Prøv igen med internet."));
+ window.addEventListener("online",()=>{checkOffline();checkUpdate();});
+ window.addEventListener("offline",checkOffline);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkOffline();checkUpdate();}});
+ setInterval(checkUpdate,60000);
+})();
+
 </script>
 </body></html>

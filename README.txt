@@ -1,48 +1,79 @@
-AC THEORY – VERSION 8
+AC THEORY – VERSION 16
+======================
 
-NYT I VERSION 8
-- Tilføjet belastningsmodstand R_L samt formler for spænding og strøm gennem belastningen.
-- Tilføjet samlet spænding U_total og samlet strøm I_total ud fra samlet impedans.
-- Tilføjet emnet Blandede forbindelser med serie- og parallelkobling af delkredsløb.
-- Tilføjet mulighed i Formelhjælperen for at vise eller skjule formler, hvor der mangler værdier. Funktionen er slået til som standard.
-- Opdateret service worker-cache til v8.
+Alle 155 formler og formelhjælperens funktioner fra v15 er bevaret.
+Appen regner ikke resultater ud, men viser relevante formler.
+Nyheder: app-ikoner, installationsknap, offline-status og automatisk cacheopdatering.
 
-APPENS FUNKTIONER
-- Formeloversigt og formelhjælper på dansk.
-- Vælg formelniveau: Kun grundlæggende eller Grundlæggende + avanceret.
-- Vælg selv, om trefaset vekselstrøm og avanceret elektroteknik skal medtages.
-- Formelfinderen kan følge flere trin: Når en formel kan finde en ny størrelse, kan den størrelse bruges som kendt i næste trin. Appen beregner ikke talværdier.
-- Søgning og filtrering efter emne.
-- PWA, så appen kan installeres på Android og computer via HTTPS.
+1. OPDATER GITHUB PAGES (ANBEFALET TIL ANDROID OG WINDOWS)
+-------------------------------------------------------
+1. Pak ZIP-filen ud. Åbn mappen ac_app_work.
+2. Åbn dit repository Skole_AC_Teori på GitHub.
+3. Upload alle filerne i ac_app_work til repositoryets rod (ikke selve mappen).
+   Erstat de gamle index.html, manifest.json, sw.js og README.txt.
+   De tre PNG-ikoner er nye og skal også uploades.
+4. Vælg Commit changes. Vent på at GitHub Pages har udgivet ændringerne.
+5. Åbn din eksisterende GitHub Pages-adresse med internet.
+   Hvis den gamle version vises, luk alle åbne faner/appvinduer og åbn igen.
+   På Windows kan du også prøve Ctrl+F5.
+6. Kontrollér at AC Theory v16 og “Klar til offlinebrug” står øverst.
+   Først derefter bør du teste appen uden net.
 
-INSTALLATION / OPDATERING PÅ GITHUB PAGES
-1. Pak ZIP-filen ud.
-2. Upload index.html, manifest.json, sw.js og README.txt til roden af dit repository.
-3. Erstat de gamle filer og commit ændringerne til den branch, GitHub Pages udgiver fra (typisk main / root).
-4. Vent på GitHub Pages-deploy.
-5. Genindlæs siden. Hvis en gammel version stadig vises, luk appen helt og åbn den igen. Service Worker-cache er opdateret til v8.
+2. ANDROID (GOOGLE CHROME)
+-------------------------
+1. Besøg din opdaterede GitHub Pages-adresse online i Chrome.
+2. Vent på “Klar til offlinebrug”.
+3. Tryk Installér app i appen. Accepter browserens bekræftelse.
+   Hvis knappen i stedet viser vejledning, brug Chromes menu (⋮) og vælg
+   Installér app eller Føj til startskærm, hvis den tilbydes.
+4. Luk Chrome, slå flytilstand til og åbn AC Theory fra startskærmen.
+5. Prøv at vælge U og I som kendte værdier og Z som mål.
+   Formlen Z = U / I skal være tilgængelig. Prøv også formeloversigtens søgning.
+   Slå flytilstand fra igen efter testen.
 
-VIGTIGT
-- Appen er et opslagsværktøj og regner ikke automatisk.
-- For blandede AC-kredsløb skal impedanser behandles som komplekse størrelser/fasorer, når fasevinkler har betydning. Formlerne for serie- og parallelblokke gælder for to delimpedanser, der allerede er reduceret til ækvivalente impedanser.
-- Formlerne for belastningsmodstand gælder en ohmsk belastning.
-- Trefaseformlerne forudsætter balanceret belastning, medmindre andet er angivet.
-- RMS/spidsværdi-formlerne gælder sinusformede signaler.
-- Transformatorformlerne er idealiserede og ser bort fra tab.
-- Filterformlerne gælder de angivne standardkoblinger.
-- Formeloversigten er omfattende, men kan ikke indeholde enhver specialformel for alle mulige kredsløb og standarder. Kontrollér altid antagelser, enheder og fortegn i opgaven.
+3. WINDOWS (EDGE ELLER CHROME)
+-----------------------------
+1. Åbn den samme GitHub Pages-adresse online og vent på offline-status.
+2. Tryk Installér app, eller brug browserens installationsikon/menu.
+3. Åbn appen fra Start-menuen eller den genvej, din browser opretter.
+4. Afbryd internettet og prøv formler og søgning.
 
+Alternativ helt uden internet på Windows:
+Behold den udpakkede mappe med alle filer. Dobbeltklik på index.html.
+Den åbnes i din browser og fungerer lokalt uden installation eller internet.
+Denne lokale udgave modtager ikke automatiske opdateringer; download en ny ZIP
+og erstat filerne, når du ønsker en opdatering.
 
-Version 10: Invers trigonometrisk notation vises som cos⁻¹, sin⁻¹ og tan⁻¹ i stedet for arccos, arcsin og arctan. Version 9: Ohms lov i AC er rettet til U = I · Z, I = U / Z og Z = U / I. De vigtigste størrelser U, I, Z, f og L står først i listen over kendte værdier.
+4. OFFLINE OG OPDATERINGER
+--------------------------
+PWA'en skal åbnes online mindst én gang, så alle nødvendige filer gemmes
+lokalt. Når status viser “Klar til offlinebrug”, skal formlerne kunne bruges
+uden internet. Browseren kan dog fjerne offlinecache, fx hvis du rydder
+webstedsdata eller den mangler lagerplads. Åbn appen online igen i så fald.
+Appen kontrollerer opdateringer ved genåbning, når fanen bliver synlig, når
+nettet vender tilbage, og cirka hvert minut mens den kører online.
+En fuld ny version hentes før den aktiveres. Appen genindlæses derefter
+automatisk og forsøger at bevare kendte værdier, mål og filtre gennem
+genindlæsningen. Hvis hentning mislykkes, bevares den tidligere komplette cache.
+Den første overgang fra v15 kan kræve en manuel genåbning.
 
-Version 11: Added selectable multiple target quantities and a switch between showing what can be calculated and which values are still needed. The previous “show formulas with missing values” checkbox has been removed.
-\nVersion 12: Kendte værdier kan foldes sammen for at spare plads. I visningen “Hvad kan jeg udregne?” skjules mål-vælgeren helt, og alle brugbare formler vises. En enkelt knap skifter mellem visningerne. Mål-vælgeren vises kun i “Hvad mangler jeg for at finde noget?”.\n
+Til fremtidige appversioner: Opdatér VERSION i sw.js ved hver ny udgivelse,
+så der hentes en ny komplet offlinecache, og upload alle nye/ændrede filer
+samlet som ét commit. De tre ikoner understøtter både almindelige og maskable
+appikoner. Den automatiske opdatering gælder PWA-versionen, ikke lokale filer.
 
-Version 13:
-- Rettet gentagne formler i visningen 'Hvad kan jeg udregne?'.
-- Identiske ligninger med samme mål vises nu kun én gang.
-- Cacheversion opdateret til v13.
+5. TEST AF DENNE LEVERANCE
+--------------------------
+- Sammenlignet med v15: alle 155 formler og den oprindelige JavaScript-logik er uændret.
+- JavaScript-syntaks, manifest, ikonmål og ZIP-integritet er kontrolleret.
+- Service worker-logikken er afprøvet i et simuleret cache- og netværksmiljø:
+  offlineopslag, mislykket opdatering, vellykket versionsskift og isoleret cache.
+- Den lokale testbrowser kunne ikke starte i udviklingsmiljøet. Derfor er den
+  faktiske browserinstallationsdialog, cache i en rigtig browser og installation
+  på fysiske Android-/Windows-enheder ikke verificeret. Test som beskrevet ovenfor.
+- Ingen ændringer er foretaget på dit GitHub-repository.
 
-Version 14: Kendte værdier skjules i mål-vælgeren og fjernes fra valgte mål.
-
-Version 15: Combined guide, collapsible targets, direct formulas first.
+FAGLIGT
+-------
+Appen er et opslagsværktøj. Kontrollér altid formlernes forudsætninger og fortegn
+for den konkrete opgave. Version 16 ændrer ikke formlerne fra v15.
